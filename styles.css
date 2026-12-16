@@ -1,0 +1,459 @@
+
+/* =====================================
+   B-LOVESTORY — PREMIUM DESIGN SYSTEM
+   Burgundy | Black | Champagne Gold
+===================================== */
+
+:root {
+  --bl-wine: #390d1b;
+  --bl-burgundy: #641d32;
+  --bl-gold: #d9b879;
+  --bl-gold-light: #f0d9a8;
+  --bl-cream: #faf6f0;
+  --bl-white: #ffffff;
+  --bl-black: #171113;
+  --bl-muted: #827477;
+  --bl-border: #e9dfdc;
+  --bl-shadow: 0 15px 40px rgba(57, 13, 27, .10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bl-cream);
+  color: var(--bl-black);
+  font-family: Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* APP HEADER */
+
+.bl-header {
+  width: 100%;
+  min-height: 75px;
+  background: var(--bl-wine);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 6%;
+  gap: 20px;
+}
+
+.bl-logo {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.bl-logo span {
+  color: var(--bl-gold);
+}
+
+.bl-nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.bl-nav a {
+  text-decoration: none;
+  font-size: 13px;
+  color: white;
+}
+
+.bl-nav a:hover {
+  color: var(--bl-gold);
+}
+
+/* BUTTONS */
+
+.bl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--bl-gold);
+  color: var(--bl-wine);
+  font-weight: bold;
+  text-decoration: none;
+  transition: .2s ease;
+}
+
+.bl-button:hover {
+  background: var(--bl-gold-light);
+  transform: translateY(-2px);
+}
+
+.bl-button-dark {
+  background: var(--bl-wine);
+  color: white;
+}
+
+.bl-button-dark:hover {
+  background: var(--bl-burgundy);
+}
+
+.bl-button-outline {
+  background: transparent;
+  border-color: var(--bl-gold);
+  color: var(--bl-wine);
+}
+
+/* SECTION HEADINGS */
+
+.bl-section {
+  padding: 75px 6%;
+}
+
+.bl-heading {
+  max-width: 680px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.bl-heading small {
+  color: #9b7141;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.bl-heading h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: normal;
+  color: var(--bl-wine);
+  margin: 15px 0;
+}
+
+.bl-heading p {
+  color: var(--bl-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* INVITATION CATEGORY CARDS */
+
+.bl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.bl-card {
+  background: var(--bl-white);
+  border: 1px solid var(--bl-border);
+  border-radius: 5px;
+  padding: 30px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.025);
+  transition: .25s;
+}
+
+.bl-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--bl-shadow);
+}
+
+.bl-card h3 {
+  color: var(--bl-wine);
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: normal;
+}
+
+.bl-card p {
+  color: var(--bl-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* DASHBOARD */
+
+.bl-dashboard {
+  min-height: 100vh;
+  background: #f6f0eb;
+}
+
+.bl-dashboard-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100vh;
+}
+
+.bl-sidebar {
+  background: var(--bl-wine);
+  color: white;
+  padding: 30px 20px;
+}
+
+.bl-sidebar a {
+  display: block;
+  color: #f2e7e7;
+  text-decoration: none;
+  padding: 14px;
+  border-radius: 4px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.bl-sidebar a:hover,
+.bl-sidebar a.active {
+  background: var(--bl-burgundy);
+  color: var(--bl-gold);
+}
+
+.bl-main {
+  padding: 35px;
+  min-width: 0;
+}
+
+.bl-welcome {
+  background: linear-gradient(120deg, #390d1b, #68243a);
+  color: white;
+  padding: 35px;
+  border-radius: 6px;
+}
+
+.bl-welcome h1 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 32px;
+}
+
+.bl-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.bl-stat {
+  background: white;
+  border: 1px solid var(--bl-border);
+  padding: 23px;
+  border-radius: 5px;
+}
+
+.bl-stat strong {
+  display: block;
+  font-size: 27px;
+  color: var(--bl-wine);
+  margin-top: 10px;
+}
+
+/* FORMS */
+
+.bl-form {
+  max-width: 750px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border: 1px solid var(--bl-border);
+  border-radius: 6px;
+  box-shadow: var(--bl-shadow);
+}
+
+.bl-form label {
+  display: block;
+  margin: 18px 0 8px;
+  color: var(--bl-wine);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.bl-form input,
+.bl-form select,
+.bl-form textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--bl-border);
+  border-radius: 4px;
+  outline: none;
+  background: white;
+}
+
+.bl-form input:focus,
+.bl-form select:focus,
+.bl-form textarea:focus {
+  border-color: var(--bl-gold);
+}
+
+.bl-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* PHOTO GALLERY */
+
+.bl-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.bl-gallery img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* INVITATION DISPLAY */
+
+.bl-invitation {
+  max-width: 850px;
+  margin: 30px auto;
+  background: white;
+  box-shadow: var(--bl-shadow);
+  text-align: center;
+  padding: 50px 25px;
+}
+
+.bl-invitation h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 7vw, 60px);
+  color: var(--bl-wine);
+  font-weight: normal;
+}
+
+.bl-invitation .bl-gold-text {
+  color: #a47a43;
+  font-style: italic;
+}
+
+.bl-countdown {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 30px 0;
+}
+
+.bl-countdown div {
+  background: var(--bl-wine);
+  color: white;
+  padding: 18px;
+  min-width: 75px;
+  border-radius: 4px;
+}
+
+.bl-countdown strong {
+  display: block;
+  font-size: 25px;
+  color: var(--bl-gold);
+}
+
+.bl-countdown span {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+/* RSVP */
+
+.bl-rsvp {
+  max-width: 500px;
+  margin: 30px auto;
+  background: var(--bl-cream);
+  padding: 25px;
+  border-radius: 5px;
+  text-align: left;
+}
+
+.bl-rsvp h2 {
+  font-family: Georgia, serif;
+  color: var(--bl-wine);
+  font-weight: normal;
+}
+
+/* FOOTER */
+
+.bl-footer {
+  background: #210811;
+  color: #e9dfe0;
+  text-align: center;
+  padding: 35px 15px;
+  font-size: 12px;
+  line-height: 2;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 750px) {
+  .bl-header {
+    padding: 16px 5%;
+    flex-wrap: wrap;
+  }
+
+  .bl-nav {
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+
+  .bl-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-sidebar {
+    padding: 15px;
+  }
+
+  .bl-sidebar a {
+    display: inline-block;
+    padding: 10px;
+  }
+
+  .bl-main {
+    padding: 18px;
+  }
+
+  .bl-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-section {
+    padding: 55px 5%;
+  }
+
+  .bl-form {
+    padding: 20px;
+  }
+
+  .bl-gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bl-gallery img {
+    height: 170px;
+  }
+}
