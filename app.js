@@ -1,460 +1,326 @@
 
 /* ==========================================
-   B-LOVESTORY
-   Main application connection
+   B-LOVESTORY — INVITATION CREATOR
    ========================================== */
 
-const SUPABASE_URL = "https://xmesjjwjxybfapkdvvef.supabase.co";
-
-// This is the public publishable key for the B-LoveStory project.
-const SUPABASE_KEY = "sb_publishable_6qzL4ADlSFZ9eJdSyiyImQ_ZBrtEDXS";
-
-let supabaseClient = null;
-let currentUser = null;
-let currentRole = "guest";
-
-function loadSupabaseLibrary() {
-  return new Promise((resolve, reject) => {
-    if (window.supabase) {
-      resolve();
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-    script.onload = resolve;
-    script.onerror = () => reject(
-      new Error("Could not load the Supabase library.")
-    );
-    document.head.appendChild(script);
-  });
-}
-
-function addAppStyles() {
+function addInvitationCreatorStyles() {
   const style = document.createElement("style");
 
   style.textContent = `
-    .bl-account-button {
-      background: #d9b879;
-      color: #390d1b;
-      border: 0;
-      padding: 12px 19px;
-      border-radius: 4px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
+    .bl-create-form { margin-top: 15px; }
+    .bl-create-form label {
+      display:block; margin:13px 0 6px;
+      font-size:12px; font-weight:bold;
     }
-
-    .bl-account-button:hover {
-      background: #f0d9a8;
+    .bl-create-form input,
+    .bl-create-form select,
+    .bl-create-form textarea {
+      box-sizing:border-box; width:100%; padding:12px;
+      border:1px solid #dfd2d0; border-radius:4px;
+      background:white; font-size:14px;
     }
-
-    .bl-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: rgba(15, 5, 9, .78);
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      font-family: Arial, sans-serif;
+    .bl-create-form textarea { min-height:100px; resize:vertical; }
+    .bl-create-form .bl-submit { margin-top:20px; }
+    .bl-back {
+      background:none; border:0; color:#641d32;
+      text-decoration:underline; cursor:pointer; padding:10px 0;
     }
-
-    .bl-modal.bl-visible {
-      display: flex;
-    }
-
-    .bl-panel {
-      background: #fffaf5;
-      color: #25151a;
-      width: 100%;
-      max-width: 430px;
-      padding: 30px 24px;
-      border-radius: 8px;
-      position: relative;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .bl-panel h2 {
-      color: #390d1b;
-      font-family: Georgia, serif;
-      font-size: 27px;
-      margin: 0 0 8px;
-    }
-
-    .bl-panel p {
-      color: #76676b;
-      font-size: 13px;
-      line-height: 1.6;
-      margin-bottom: 20px;
-    }
-
-    .bl-close {
-      position: absolute;
-      right: 16px;
-      top: 12px;
-      border: 0;
-      background: none;
-      font-size: 27px;
-      cursor: pointer;
-      color: #390d1b;
-    }
-
-    .bl-panel label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin: 14px 0 6px;
-    }
-
-    .bl-panel input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #dfd2d0;
-      border-radius: 4px;
-      font-size: 15px;
-      background: white;
-    }
-
-    .bl-submit {
-      width: 100%;
-      margin-top: 20px;
-      padding: 14px;
-      background: #390d1b;
-      color: white;
-      border: 0;
-      border-radius: 4px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .bl-switch {
-      display: block;
-      margin-top: 17px;
-      text-align: center;
-      color: #641d32;
-      background: none;
-      border: 0;
-      width: 100%;
-      cursor: pointer;
-      text-decoration: underline;
-      font-size: 13px;
-    }
-
-    .bl-message {
-      font-size: 13px;
-      line-height: 1.5;
-      margin-top: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .bl-dashboard {
-      background: #f3e9e2;
-      padding: 18px;
-      border-left: 3px solid #d9b879;
-      margin-top: 18px;
-      border-radius: 3px;
-    }
-
-    .bl-dashboard strong {
-      color: #390d1b;
-    }
-
-    .bl-logout {
-      background: transparent;
-      border: 1px solid #641d32;
-      color: #641d32;
-      padding: 10px 15px;
-      margin-top: 15px;
-      cursor: pointer;
-      border-radius: 4px;
+    .bl-create-note {
+      background:#f3e9e2; padding:12px;
+      font-size:12px; line-height:1.5; margin-top:12px;
     }
   `;
 
   document.head.appendChild(style);
 }
 
-function createAccountInterface() {
-  const header = document.querySelector("header");
-
-  if (header) {
-    const accountButton = document.createElement("button");
-    accountButton.className = "bl-account-button";
-    accountButton.textContent = "My Account";
-    accountButton.type = "button";
-    accountButton.addEventListener("click", openAccount);
-    header.appendChild(accountButton);
-  }
-
-  const modal = document.createElement("div");
-  modal.className = "bl-modal";
-  modal.id = "blAccountModal";
-
-  modal.innerHTML = `
-    <div class="bl-panel">
-      <button class="bl-close" type="button" aria-label="Close">&times;</button>
-      <div id="blAccountContent"></div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  modal.querySelector(".bl-close").addEventListener("click", closeAccount);
-
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) closeAccount();
-  });
-}
-
-function openAccount() {
-  document.getElementById("blAccountModal")
-    .classList.add("bl-visible");
-
-  renderAccount();
-}
-
-function closeAccount() {
-  document.getElementById("blAccountModal")
-    .classList.remove("bl-visible");
-}
-
-function showMessage(message, isError = false) {
-  const element = document.getElementById("blMessage");
-
-  if (!element) return;
-
-  element.textContent = message;
-  element.style.color = isError ? "#b42318" : "#276749";
-}
-
-function renderAccount() {
+function renderCreateInvitation() {
   const content = document.getElementById("blAccountContent");
 
-  if (currentUser) {
-    const isAdmin = currentRole === "admin";
-
-    content.innerHTML = `
-      <h2>${isAdmin ? "Admin Account" : "Welcome Back"}</h2>
-      <p>You are signed in to B-LoveStory.</p>
-
-      <div class="bl-dashboard">
-        <strong>${isAdmin ? "Platform Administrator" : "Customer Account"}</strong>
-        <p style="margin:8px 0 0;">${escapeHTML(currentUser.email || "")}</p>
-        <p style="margin:5px 0 0;">Account status: Signed in</p>
-      </div>
-
-      <button class="bl-logout" id="blLogout" type="button">
-        Sign Out
-      </button>
-
-      <div id="blMessage" class="bl-message"></div>
-    `;
-
-    document.getElementById("blLogout")
-      .addEventListener("click", signOut);
-
-    return;
-  }
-
   content.innerHTML = `
-    <h2 id="blFormTitle">Welcome to B-LoveStory</h2>
-    <p id="blFormDescription">
-      Sign in or create an account to begin your invitation journey.
-    </p>
-
-    <form id="blAuthForm">
-      <label for="blEmail">Email address</label>
-      <input id="blEmail" type="email" autocomplete="email"
-        placeholder="Enter your email" required>
-
-      <label for="blPassword">Password</label>
-      <input id="blPassword" type="password"
-        autocomplete="current-password"
-        placeholder="Enter your password" minlength="6" required>
-
-      <button class="bl-submit" id="blSubmit" type="submit">
-        Sign In
-      </button>
-    </form>
-
-    <button class="bl-switch" id="blSwitch" type="button">
-      New here? Create an account
+    <button class="bl-back" id="blBackAccount" type="button">
+      ← Back to account
     </button>
 
-    <div id="blMessage" class="bl-message" aria-live="polite"></div>
+    <h2>Create Invitation</h2>
+    <p>Tell your story. Create a beautiful invitation.</p>
+
+    <form id="blCreateForm" class="bl-create-form">
+
+      <label>Event category</label>
+      <select name="category" required>
+        <option value="">Choose event</option>
+        <option value="Birthday">Birthday</option>
+        <option value="Proposal">Proposal</option>
+        <option value="Wedding">Wedding</option>
+      </select>
+
+      <label>Invitation title</label>
+      <input name="title" required
+        placeholder="e.g. Boniface Proposes to Favour">
+
+      <label>Host name(s)</label>
+      <input name="host_names" required
+        placeholder="Names of the host(s)">
+
+      <label>Personal invitation message</label>
+      <textarea name="message"
+        placeholder="Write your invitation message..."></textarea>
+
+      <label>Event date</label>
+      <input name="event_date" type="date" required>
+
+      <label>Event time</label>
+      <input name="event_time" type="text"
+        placeholder="e.g. 3:00 PM">
+
+      <label>Venue name</label>
+      <input name="venue_name" type="text"
+        placeholder="Enter venue name">
+
+      <label>Venue address</label>
+      <input name="venue_address" type="text"
+        placeholder="Enter full address">
+
+      <label>Dress code</label>
+      <input name="dress_code" type="text"
+        placeholder="e.g. Smart casual">
+
+      <label>RSVP deadline</label>
+      <input name="rsvp_deadline" type="datetime-local">
+
+      <label>Upload photos (maximum 10)</label>
+      <input name="photos" type="file"
+        accept="image/*" multiple>
+
+      <label>Background music (optional)</label>
+      <input name="music" type="file" accept="audio/*">
+
+      <label>Voice recording (optional)</label>
+      <input name="voice" type="file" accept="audio/*">
+
+      <div class="bl-create-note">
+        Your invitation will initially be saved as a draft.
+        You can publish it when the guest-facing invitation page is ready.
+      </div>
+
+      <button class="bl-submit" id="blSaveInvitation" type="submit">
+        Save Invitation
+      </button>
+
+      <div id="blCreateMessage" class="bl-message"
+        aria-live="polite"></div>
+    </form>
   `;
 
-  let isRegistering = false;
+  document.getElementById("blBackAccount")
+    .addEventListener("click", renderAccount);
 
-  document.getElementById("blSwitch").addEventListener("click", () => {
-    isRegistering = !isRegistering;
-
-    document.getElementById("blFormTitle").textContent =
-      isRegistering ? "Create Your Account" : "Welcome to B-LoveStory";
-
-    document.getElementById("blFormDescription").textContent =
-      isRegistering
-        ? "Create your account to start your invitation journey."
-        : "Sign in to continue to B-LoveStory.";
-
-    document.getElementById("blSubmit").textContent =
-      isRegistering ? "Create Account" : "Sign In";
-
-    document.getElementById("blSwitch").textContent =
-      isRegistering
-        ? "Already have an account? Sign in"
-        : "New here? Create an account";
-
-    document.getElementById("blPassword").autocomplete =
-      isRegistering ? "new-password" : "current-password";
-  });
-
-  document.getElementById("blAuthForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const email = document.getElementById("blEmail").value.trim();
-    const password = document.getElementById("blPassword").value;
-    const submit = document.getElementById("blSubmit");
-
-    submit.disabled = true;
-    submit.textContent = "Please wait...";
-
-    try {
-      if (isRegistering) {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-          await loadCurrentProfile();
-          renderAccount();
-        } else {
-          showMessage(
-            "Account created. Check your email for a confirmation link before signing in."
-          );
-        }
-      } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        await loadCurrentProfile();
-        renderAccount();
-      }
-    } catch (error) {
-      showMessage(error.message || "Something went wrong.", true);
-    } finally {
-      const button = document.getElementById("blSubmit");
-      if (button) {
-        button.disabled = false;
-        button.textContent = isRegistering ? "Create Account" : "Sign In";
-      }
-    }
-  });
+  document.getElementById("blCreateForm")
+    .addEventListener("submit", saveInvitation);
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
+async function saveInvitation(event) {
+  event.preventDefault();
 
-async function loadCurrentProfile() {
-  const { data: { user }, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError) throw userError;
-
-  currentUser = user;
-  currentRole = "customer";
-
-  if (!user) return;
-
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Could not load profile role:", error.message);
+  if (!currentUser) {
+    alert("Please sign in first.");
     return;
   }
 
-  if (data && data.role) {
-    currentRole = data.role;
-  }
-}
+  const form = event.target;
+  const button = document.getElementById("blSaveInvitation");
+  const message = document.getElementById("blCreateMessage");
+  const values = new FormData(form);
 
-async function signOut() {
-  const { error } = await supabaseClient.auth.signOut();
+  const photos = Array.from(form.elements.photos.files);
+  const music = form.elements.music.files[0];
+  const voice = form.elements.voice.files[0];
 
-  if (error) {
-    showMessage(error.message, true);
+  if (photos.length > 10) {
+    message.textContent = "You can upload a maximum of 10 photos.";
+    message.style.color = "#b42318";
     return;
   }
 
-  currentUser = null;
-  currentRole = "guest";
-  renderAccount();
-}
+  button.disabled = true;
+  button.textContent = "Saving invitation...";
 
-async function startApp() {
+  message.textContent = "Please wait. Do not close this page.";
+
+  let invitation = null;
+
   try {
-    await loadSupabaseLibrary();
+    const title = values.get("title").trim();
 
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    const slug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 45) + "-" + Date.now().toString(36);
 
-    addAppStyles();
-    createAccountInterface();
+    const invitationData = {
+      owner_id: currentUser.id,
+      slug,
+      category: values.get("category"),
+      title,
+      host_names: values.get("host_names").trim(),
+      message: values.get("message").trim(),
+      event_date: values.get("event_date"),
+      event_time: values.get("event_time").trim(),
+      venue_name: values.get("venue_name").trim(),
+      venue_address: values.get("venue_address").trim(),
+      dress_code: values.get("dress_code").trim(),
+      rsvp_deadline: values.get("rsvp_deadline")
+        ? new Date(values.get("rsvp_deadline")).toISOString()
+        : null,
+      is_published: false,
+      is_admin_comp: currentRole === "admin"
+    };
 
-    const { data: { session } } =
-      await supabaseClient.auth.getSession();
+    const { data, error } = await supabaseClient
+      .from("invitations")
+      .insert(invitationData)
+      .select()
+      .single();
 
-    if (session) {
-      await loadCurrentProfile();
+    if (error) throw error;
+
+    invitation = data;
+
+    async function uploadMedia(file, folder) {
+      if (!file) return null;
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${currentUser.id}/${invitation.id}/${folder}-${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("invitation-media")
+        .upload(path, file, {
+          contentType: file.type || "application/octet-stream",
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = supabaseClient
+        .storage
+        .from("invitation-media")
+        .getPublicUrl(path);
+
+      return publicData.publicUrl;
     }
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        currentUser = null;
-        currentRole = "guest";
-      } else if (session.user) {
-        currentUser = session.user;
-      }
-    });
+    const photoRows = [];
 
-    console.log("B-LoveStory connected to Supabase.");
+    for (let i = 0; i < photos.length; i++) {
+      const url = await uploadMedia(photos[i], "photo");
+
+      photoRows.push({
+        invitation_id: invitation.id,
+        storage_path: url,
+        sort_order: i + 1
+      });
+    }
+
+    if (photoRows.length) {
+      const { error: photoError } = await supabaseClient
+        .from("invitation_photos")
+        .insert(photoRows);
+
+      if (photoError) throw photoError;
+    }
+
+    const musicUrl = await uploadMedia(music, "music");
+    const voiceUrl = await uploadMedia(voice, "voice");
+
+    if (musicUrl || voiceUrl) {
+      const updates = {};
+
+      if (musicUrl) updates.music_url = musicUrl;
+      if (voiceUrl) updates.voice_url = voiceUrl;
+
+      const { error: updateError } = await supabaseClient
+        .from("invitations")
+        .update(updates)
+        .eq("id", invitation.id);
+
+      if (updateError) throw updateError;
+    }
+
+    contentAfterSave(invitation);
+
   } catch (error) {
-    console.error("B-LoveStory startup error:", error);
+    console.error("Invitation save error:", error);
 
-    const notice = document.createElement("p");
-    notice.textContent =
-      "B-LoveStory could not connect. Please refresh and try again.";
-    notice.style.cssText =
-      "padding:15px;text-align:center;color:#b42318;font-family:Arial;";
-    document.body.appendChild(notice);
+    message.textContent =
+      "There was a problem: " + (error.message || "Please try again.");
+
+    message.style.color = "#b42318";
+
+    button.disabled = false;
+    button.textContent = "Try Again";
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", startApp);
-} else {
-  startApp();
-    }
-          
+function contentAfterSave(invitation) {
+  const content = document.getElementById("blAccountContent");
+
+  content.innerHTML = `
+    <h2>Invitation Saved!</h2>
+    <p>Your invitation has been saved successfully as a draft.</p>
+
+    <div class="bl-dashboard">
+      <strong>${escapeHTML(invitation.title)}</strong>
+      <p style="margin:8px 0;">
+        Category: ${escapeHTML(invitation.category)}
+      </p>
+      <p style="margin:8px 0;">
+        Status: Draft — not yet published
+      </p>
+    </div>
+
+    <p>Your invitation details and uploaded media are now stored.</p>
+
+    <button class="bl-submit" id="blCreateAnother" type="button">
+      Create Another Invitation
+    </button>
+
+    <button class="bl-logout" id="blReturnAccount" type="button">
+      Return to Account
+    </button>
+  `;
+
+  document.getElementById("blCreateAnother")
+    .addEventListener("click", renderCreateInvitation);
+
+  document.getElementById("blReturnAccount")
+    .addEventListener("click", renderAccount);
+}
+
+/* Open the creator when the homepage invitation button is clicked. */
+
+document.addEventListener("click", function(event) {
+  const link = event.target.closest("a");
+
+  if (!link) return;
+
+  const isCreateLink =
+    (link.getAttribute("href") || "").startsWith("mailto:") ||
+    link.textContent.toLowerCase().includes("create an invitation");
+
+  if (!isCreateLink) return;
+
+  event.preventDefault();
+
+  if (!currentUser) {
+    openAccount();
+    return;
+  }
+
+  openAccount();
+  renderCreateInvitation();
+});
+
+addInvitationCreatorStyles();
